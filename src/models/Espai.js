@@ -1,0 +1,3 @@
+class Espai extends PuntInteres{
+    
+}

@@ -1,4 +1,8 @@
 export class Geolocalitzador{
+
+    constructor(){
+    }
+
     obtenirPosicio(){
         return new Promise((resolve, reject) => {
             navigator.geolocation.getCurrentPosition(
