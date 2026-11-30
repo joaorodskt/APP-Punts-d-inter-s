@@ -13,4 +13,8 @@ export class Museu extends PuntInteres{
         this.moneda = moneda,
         this.descripcio = descripcio
     }
+
+    /*preuIva(){
+        return 
+    }*/
 }

@@ -25,7 +25,7 @@ export class PuntInteres{
     }
 
     set id(valor){
-        if(valor > 0){
+        if(valor < 0){
             throw new RangeError("Id no pot ser negatiu");
         }
         this.#id = valor;

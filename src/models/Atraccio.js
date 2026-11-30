@@ -1,6 +1,7 @@
 import { PuntInteres } from './PuntInteres.js';
 
 export class Atraccio extends PuntInteres{
+
     horaris;
     preu;
     edat;

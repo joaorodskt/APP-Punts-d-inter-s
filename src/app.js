@@ -26,6 +26,7 @@ import { MONEDA } from "./const/const.js";
 const dropZone = document.querySelector("#dropzone");
 const llista = document.getElementById("llista");
 const total = document.getElementById("total");
+const clearAll = document.querySelector("#netejar");
 
 let punts = [];
 
@@ -40,6 +41,60 @@ const obtenirGeo = async function(){
 
     //Crear un marcador per la direcció atual
     mapa.pintarPunts(posicio.latitud, posicio.longitud, "Estás aqui", true);
+}
+
+//Crear el punt d'acord amb el seu tipus
+function crearPunt(columnes, id) {
+
+    switch (columnes[TIPUS]) {
+    case "Espai":
+      return new Espai(
+        id,
+        columnes[PAIS],
+        columnes[CODI],
+        columnes[CIUTAT],
+        columnes[NOM],
+        columnes[DIRECCIO],
+        columnes[TIPUS],
+        parseFloat(columnes[LATITUD]),
+        parseFloat(columnes[LONGITUD]),
+        parseFloat(columnes[PUNTUACIO])
+      );
+    case "Atraccio":
+        return new Atraccio(
+            id,
+            columnes[PAIS],
+            columnes[CODI],
+            columnes[CIUTAT],
+            columnes[NOM],
+            columnes[DIRECCIO],
+            columnes[TIPUS],
+            parseFloat(columnes[LATITUD]),
+            parseFloat(columnes[LONGITUD]),
+            parseFloat(columnes[PUNTUACIO]),
+            columnes[HORARIS],
+            parseFloat(columnes[PREU]),
+            columnes[EDAT],
+            columnes[MONEDA]
+      )
+    case "Museu":
+        return new Museu(
+            id,
+        columnes[PAIS],
+        columnes[CODI],
+        columnes[CIUTAT],
+        columnes[NOM],
+        columnes[DIRECCIO],
+        columnes[TIPUS],
+        parseFloat(columnes[LATITUD]),
+        parseFloat(columnes[LONGITUD]),
+        parseFloat(columnes[PUNTUACIO]),
+        columnes[HORARIS],
+        parseFloat(columnes[PREU]),
+        columnes[MONEDA],
+        columnes[DESCRIPCIO]
+        )  
+    }
 }
 
 dropZone.addEventListener('dragover', function(event){
@@ -61,12 +116,11 @@ dropZone.addEventListener('drop', async function(event){
     // Reiniciem l'array i hi afegim totes les files (la 0 és la capçalera)
     punts = [];
     for(let i=1; i<info.length; i++){
-        // Saltem línies buides (per exemple l'última línia del fitxer)
-        if(info[i].trim() === ""){
-            continue;
-        }
+        let columnes = info[i].split(";");
 
-        let punt = info[i].split(";");
+        //L'identificador ID serà l'ìndice del bucle
+        let punt = crearPunt(columnes, i);
+
         punts.push(punt);
     }
 
@@ -78,6 +132,7 @@ const loadFiles = async function(fitxers){
     if(fitxers && fitxers.length > 0){
         let fitxer = fitxers[0];
         
+        //Comprobar que és un CSV
         const extensio = fitxer.name.split(".")[1];
         if(extensio != "csv"){
             alert("El fitxer no és csv");
@@ -94,47 +149,50 @@ mapa.pintarMapa(COORD.lat, COORD.long);
 
 obtenirGeo();
 
-// Converteix "Atracció" -> "atraccio" per fer-ho servir com a classe CSS
-function normalitzar(text) {
-  return text
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase();
-}
-
 // Crea l'element (card) d'UN punt turístic
 function crearElementPunt(punt) {
     const card = document.createElement("article");
-    card.classList.add("punt", `tipus-${normalitzar(punt[TIPUS])}`);
 
     // Nom
     const titol = document.createElement("h3");
-    titol.textContent = punt[NOM];
+    titol.textContent = punt.nom;
     card.appendChild(titol);
+    card.classList.add("punt")
+
+    //Descipció punt
+    const descricao = `
+        <h3>${punt.nom}</h3><br>
+        <b>${punt.direccio}</b><br>
+        <p>Puntuació: ${punt.puntuacio}</p>
+        `;
+
+    //Pintar punt amb la descripció
+    mapa.pintarPunts(punt.latitud, punt.longitud, descricao, false);
 
     const info = [];
 
     //Card personalitzat segons el tipus
-    if(normalitzar(punt[TIPUS]) === "espai"){
-        
-        info.push(`Tipus: ${punt[TIPUS]}`);
-        
+    if(punt instanceof Espai){
+        card.classList.add("tipus-espai");
+        info.push(`Tipus: ${punt.tipus}`);
         
     }
-    else if(normalitzar(punt[TIPUS]) === "atraccio"){
-        info.push(`Tipus: ${punt[TIPUS]}`);
-        info.push(`Horaris: ${punt[HORARIS]}`);
-        info.push(`Preu: ${punt[PREU]}`)
+    else if(punt instanceof Atraccio){
+        card.classList.add("tipus-atraccio");
+        info.push(`Tipus: ${punt.tipus}`);
+        info.push(`Horaris: ${punt.horaris}`);
+        info.push(`Preu: ${punt.preu}`)
         //Tots els publics
     }
-    else if(normalitzar(punt[TIPUS]) === "museu"){
-        info.push(punt[CIUTAT]);
-        info.push(`Tipus: ${punt[TIPUS]}`);
-        info.push(`Horaris: ${punt[HORARIS]}`);
-        info.push(`Preu: ${punt[PREU]}`)
+    else if(punt instanceof Museu){
+        card.classList.add("tipus-museu");
+        info.push(punt.ciutat);
+        info.push(`Tipus: ${punt.tipus}`);
+        info.push(`Horaris: ${punt.horaris}`);
+        info.push(`Preu: ${punt.preu}`)
 
         const desc = document.createElement("p");
-        desc.textContent = "Descripció: " + punt[DESCRIPCIO];
+        desc.textContent = "Descripció: " + punt.descripcio;
         card.appendChild(desc);
     }
 
@@ -149,7 +207,7 @@ function crearElementPunt(punt) {
         btnDelete.classList.add("btn-delete");
         btnDelete.textContent = "delete";
         btnDelete.addEventListener("click", () => {
-            const conf = confirm(`Estàs segur que vols eliminar ${punt[NOM]}?`);
+            const conf = confirm(`Estàs segur que vols eliminar ${punt.nom}?`);
             if(conf){
                 punts = punts.filter((p) => p !== punt);
                 mostrarPunts(punts);
@@ -165,15 +223,20 @@ function mostrarPunts(llistaPunts) {
     llista.innerHTML = "";
 
     if (llistaPunts.length === 0) {
-    const buit = document.createElement("p");
-    buit.classList.add("buit");
-    buit.textContent = "No hi ha informació per mostrar";
-    llista.appendChild(buit);
+        const buit = document.createElement("p");
+        buit.classList.add("buit");
+        buit.textContent = "No hi ha informació per mostrar";
+        llista.appendChild(buit);
     } else {
-    llistaPunts.forEach((punt) => {
-        llista.appendChild(crearElementPunt(punt));
-    });
+        llistaPunts.forEach((punt) => {
+            llista.appendChild(crearElementPunt(punt));
+        });
     }
 
     total.textContent = "Número total: " + llistaPunts.length;
 }
+
+clearAll.addEventListener('click', () => {
+    punts = [];
+    mostrarPunts(punts);
+});
