@@ -151,3 +151,40 @@ select,
     height: 60vh;
   }
 }
+
+
+.punt {
+  position: relative;
+  border: 2px solid #f0a0a0;
+  border-radius: 8px;
+  padding: 8px 60px 8px 8px;
+  margin-bottom: 8px;
+  text-align: center;
+  font-size: 12px;
+}
+
+.punt h3 {
+  margin: 0 0 2px;
+  font-size: 14px;
+}
+
+.punt p {
+  margin: 2px 0;
+}
+
+.tipus-espai    { background: #7fffd4; }
+.tipus-atraccio { background: #f3f56b; }
+.tipus-museu    { background: #ffc477; }
+
+.btn-delete {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: #ff7b72;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  padding: 6px 8px;
+  font-size: 11px;
+  cursor: pointer;
+}

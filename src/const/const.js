@@ -5,8 +5,8 @@ export const COORD = {
 
 
 export const IVA = {
-    ES: 1.21,
-    UK: 0 
+    ESP: 0.21,
+    GB: 0.20
 }
 
 export const PAIS = 0;

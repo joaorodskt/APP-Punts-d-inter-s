@@ -1,4 +1,6 @@
-class Atraccio extends PuntInteres{
+import { PuntInteres } from './PuntInteres.js';
+
+export class Atraccio extends PuntInteres{
     horaris;
     preu;
     edat;
@@ -12,7 +14,7 @@ class Atraccio extends PuntInteres{
         this.moneda = moneda;
     }
 
-    preuIva(){
+    /*preuIva(){
         return 
-    }
+    }*/
 }
