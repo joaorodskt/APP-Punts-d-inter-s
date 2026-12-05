@@ -3,7 +3,6 @@ export const COORD = {
     long: 2.1686
 }
 
-
 export const IVA = {
     ESP: 0.21,
     GB: 0.20
@@ -23,3 +22,6 @@ export const DESCRIPCIO = 10;
 export const PUNTUACIO = 11;
 export const EDAT = 12;
 export const MONEDA = 13;
+
+export const URLTEMP = "https://api.open-meteo.com"
+export const URLNUMHABITANTS = "https://geocoding-api.open-meteo.com"

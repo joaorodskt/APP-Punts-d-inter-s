@@ -1,4 +1,5 @@
 import { PuntInteres } from './PuntInteres.js';
+import { calcularIva } from '../utils/utils.js';
 
 export class Atraccio extends PuntInteres{
 
@@ -15,7 +16,7 @@ export class Atraccio extends PuntInteres{
         this.moneda = moneda;
     }
 
-    /*preuIva(){
-        return 
-    }*/
+    preuIva(){
+       return calcularIva(this.preu, this.codi, this.moneda);
+    }
 }

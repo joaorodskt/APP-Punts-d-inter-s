@@ -1,4 +1,3 @@
-
 import { Geolocalitzador } from "./services/Geolocalitzador.js";
 import { PuntInteres } from "./models/PuntInteres.js";
 import { Espai } from "./models/Espai.js";
@@ -21,8 +20,10 @@ import { DESCRIPCIO } from "./const/const.js";
 import { PUNTUACIO } from "./const/const.js";
 import { EDAT } from "./const/const.js";
 import { MONEDA } from "./const/const.js";
+import { URLTEMP } from "./const/const.js";
+import { URLNUMHABITANTS } from "./const/const.js";
 
-//const el = document.querySelector('#mapa');
+const divMapa = document.querySelector('#mapa');
 const dropZone = document.querySelector("#dropzone");
 const llista = document.getElementById("llista");
 const total = document.getElementById("total");
@@ -33,15 +34,14 @@ let punts = [];
 const mapa = new Mapa();
 
 // Obternir la ubicació actual
-
 const obtenirGeo = async function(){
     const geolocalitzador = new Geolocalitzador();
     const posicio = await geolocalitzador.obtenirPosicio();
-    console.log(posicio.latitud, posicio.longitud);
 
     //Crear un marcador per la direcció atual
     mapa.pintarPunts(posicio.latitud, posicio.longitud, "Estás aqui", true);
 }
+document.addEventListener('DOMContentLoaded', obtenirGeo());
 
 //Crear el punt d'acord amb el seu tipus
 function crearPunt(columnes, id) {
@@ -126,7 +126,17 @@ dropZone.addEventListener('drop', async function(event){
 
     // Es crida UNA sola vegada amb tot l'array
     mostrarPunts(punts);
+
+    const lat = JSON.stringify(punts[0]["latitud"]);
+    const lon = JSON.stringify(punts[0]["longitud"]);
+    const city = punts[0]["ciutat"];
+
+    const temperature = await obtenirClima(lat, lon);
+    const population = await obtenirHabitants(city);
+
+    showCityInfo(city, population, temperature);
 });
+
 
 const loadFiles = async function(fitxers){
     if(fitxers && fitxers.length > 0){
@@ -147,7 +157,45 @@ const loadFiles = async function(fitxers){
 
 mapa.pintarMapa(COORD.lat, COORD.long);
 
-obtenirGeo();
+//Funció per obtenir el clima
+const obtenirClima = async function(lat, lon) {
+    const forecastData = `${URLTEMP}/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`
+
+    try{
+        const response = await fetch(forecastData);
+
+        if(!response.ok){
+            throw new Error(`Error HTTP: ${response.error}`);
+        }
+
+        const data = await response.json();
+
+        return data.current_weather.temperature;
+    }
+    catch(error){
+        console.error(error);
+    }
+}
+
+//Funció per obtenir numero habitants
+const obtenirHabitants = async function(city) {
+    const habitantsData = `${URLNUMHABITANTS}/v1/search?name=${city}&count=1&language=ca&format=json`;
+
+    try{
+        const response = await fetch(habitantsData);
+
+        if(!response.ok){
+            throw new Error(`Error HTTP: ${response.error}`);
+        }
+
+        const data = await response.json();
+
+        return data.results[0].population;
+    }
+    catch(error){
+        console.error(error);
+    }
+}
 
 // Crea l'element (card) d'UN punt turístic
 function crearElementPunt(punt) {
@@ -181,7 +229,7 @@ function crearElementPunt(punt) {
         card.classList.add("tipus-atraccio");
         info.push(`Tipus: ${punt.tipus}`);
         info.push(`Horaris: ${punt.horaris}`);
-        info.push(`Preu: ${punt.preu}`)
+        info.push(`Preu: ${punt.preuIva()}`)
         //Tots els publics
     }
     else if(punt instanceof Museu){
@@ -189,7 +237,7 @@ function crearElementPunt(punt) {
         info.push(punt.ciutat);
         info.push(`Tipus: ${punt.tipus}`);
         info.push(`Horaris: ${punt.horaris}`);
-        info.push(`Preu: ${punt.preu}`)
+        info.push(`Preu: ${punt.preuIva()}`)
 
         const desc = document.createElement("p");
         desc.textContent = "Descripció: " + punt.descripcio;
@@ -236,7 +284,33 @@ function mostrarPunts(llistaPunts) {
     total.textContent = "Número total: " + llistaPunts.length;
 }
 
+function showCityInfo(city, population, temperature) {
+    //Remove la info si já existeix
+    divMapa.querySelector('.card')?.remove();
+
+    const card = document.createElement('div');
+    card.classList.add('card');
+
+    const title = document.createElement('h3');
+    title.textContent = city;
+
+    const pHabitants = document.createElement('p');
+    pHabitants.textContent = 'Habitants: ' + population;
+
+    const pTemperature = document.createElement('p');
+    pTemperature.textContent = 'Temperatura: ' + temperature + ' °C';
+
+    card.appendChild(title);
+    card.appendChild(pHabitants);
+    card.appendChild(pTemperature);
+
+    divMapa.appendChild(card);
+}
+
 clearAll.addEventListener('click', () => {
     punts = [];
     mostrarPunts(punts);
+    mapa.borrarPunts();
+    divMapa.querySelector('.card')?.remove();
 });
+

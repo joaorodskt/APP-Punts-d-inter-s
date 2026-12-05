@@ -23,4 +23,12 @@ export class Mapa{
         }
     }
 
+    borrarPunts() {
+        this.#map.eachLayer(layer => {
+            if (layer instanceof L.Marker) {
+            this.#map.removeLayer(layer);
+            }
+        });
+    }
+
 }
