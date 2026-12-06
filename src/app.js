@@ -28,10 +28,15 @@ const dropZone = document.querySelector("#dropzone");
 const llista = document.getElementById("llista");
 const total = document.getElementById("total");
 const clearAll = document.querySelector("#netejar");
+const tipus = document.querySelector("#tipus");
 
 let punts = [];
 
 const mapa = new Mapa();
+
+const setEspais = new Set();
+const setAtraccios = new Set();
+const setMuseus = new Set();
 
 // Obternir la ubicació actual
 const obtenirGeo = async function(){
@@ -110,11 +115,16 @@ dropZone.addEventListener('dragleave', function(event){
 dropZone.addEventListener('drop', async function(event){
     dropZone.classList.remove("dropzoneOver");
     event.preventDefault();
+    createOptionsMenu();
     const fitxer = event.dataTransfer.files;
     let info = await loadFiles(fitxer);
     
     // Reiniciem l'array i hi afegim totes les files (la 0 és la capçalera)
     punts = [];
+    setEspais.clear();
+    setAtraccios.clear();
+    setMuseus.clear();
+
     for(let i=1; i<info.length; i++){
         let columnes = info[i].split(";");
 
@@ -122,6 +132,7 @@ dropZone.addEventListener('drop', async function(event){
         let punt = crearPunt(columnes, i);
 
         punts.push(punt);
+        classificarPunt(punt);
     }
 
     // Es crida UNA sola vegada amb tot l'array
@@ -136,6 +147,7 @@ dropZone.addEventListener('drop', async function(event){
 
     showCityInfo(city, population, temperature);
 });
+
 
 
 const loadFiles = async function(fitxers){
@@ -231,6 +243,7 @@ function crearElementPunt(punt) {
         info.push(`Horaris: ${punt.horaris}`);
         info.push(`Preu: ${punt.preuIva()}`)
         //Tots els publics
+
     }
     else if(punt instanceof Museu){
         card.classList.add("tipus-museu");
@@ -242,6 +255,7 @@ function crearElementPunt(punt) {
         const desc = document.createElement("p");
         desc.textContent = "Descripció: " + punt.descripcio;
         card.appendChild(desc);
+
     }
 
     const linia = document.createElement("p");
@@ -254,11 +268,15 @@ function crearElementPunt(punt) {
         btnDelete.type = "button";
         btnDelete.classList.add("btn-delete");
         btnDelete.textContent = "delete";
+
         btnDelete.addEventListener("click", () => {
             const conf = confirm(`Estàs segur que vols eliminar ${punt.nom}?`);
             if(conf){
                 punts = punts.filter((p) => p !== punt);
-                mostrarPunts(punts);
+                setEspais.delete(punt);
+                setAtraccios.delete(punt);
+                setMuseus.delete(punt);
+                aplicarFiltro();
             }
         });
         card.appendChild(btnDelete);
@@ -307,10 +325,56 @@ function showCityInfo(city, population, temperature) {
     divMapa.appendChild(card);
 }
 
-clearAll.addEventListener('click', () => {
+const netejaTot = () => {
     punts = [];
+    setEspais.clear();
+    setAtraccios.clear();
+    setMuseus.clear();
     mostrarPunts(punts);
     mapa.borrarPunts();
     divMapa.querySelector('.card')?.remove();
-});
+};
+clearAll.addEventListener('click', netejaTot);
 
+//Funció per cear opcions menu desplegable
+const createOptionsMenu = () => {
+    const options = ['Tots', 'Espais', 'Atraccions', 'Museus'];
+
+    options.forEach(item => {
+        const option = document.createElement('option');
+        option.value = item;
+        option.textContent = item;
+        tipus.appendChild(option);
+        option.value = item.toLocaleLowerCase();
+    });
+};
+
+const classificarPunt = (punt) => {
+    switch (punt.tipus) {
+        case "Espai":    setEspais.add(punt);    break;
+        case "Atraccio": setAtraccios.add(punt); break;
+        case "Museu":    setMuseus.add(punt);    break;
+    }
+};
+
+const aplicarFiltro = () => {
+    let origen;
+
+    if(tipus.value === "espais"){
+        origen = setEspais;
+    }
+    else if(tipus.value === "atraccions"){
+        origen = setAtraccios;
+    }
+    else if(tipus.value === "museus"){
+        origen = setMuseus;
+    }
+    else{
+        origen = punts;
+    }
+
+    mapa.borrarPunts();
+    //Transforma Set en Array i mostra
+    mostrarPunts(Array.from(origen));
+};
+tipus.addEventListener('change', aplicarFiltro);
