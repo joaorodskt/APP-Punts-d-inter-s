@@ -29,6 +29,8 @@ const llista = document.getElementById("llista");
 const total = document.getElementById("total");
 const clearAll = document.querySelector("#netejar");
 const tipus = document.querySelector("#tipus");
+const ordenacio = document.querySelector('#ordenacio'); 
+const inputNomPunt = document.querySelector('#filtre-nom');
 
 let punts = [];
 
@@ -136,7 +138,7 @@ dropZone.addEventListener('drop', async function(event){
     }
 
     // Es crida UNA sola vegada amb tot l'array
-    mostrarPunts(punts);
+    actualitzarLista();
 
     const lat = JSON.stringify(punts[0]["latitud"]);
     const lon = JSON.stringify(punts[0]["longitud"]);
@@ -276,7 +278,7 @@ function crearElementPunt(punt) {
                 setEspais.delete(punt);
                 setAtraccios.delete(punt);
                 setMuseus.delete(punt);
-                aplicarFiltro();
+                actualitzarLista();
             }
         });
         card.appendChild(btnDelete);
@@ -357,24 +359,45 @@ const classificarPunt = (punt) => {
     }
 };
 
-const aplicarFiltro = () => {
-    let origen;
+const filtrarPerTipus = () => {
+    if(tipus.value === "espais"){ return Array.from(setEspais); }
+    else if(tipus.value === "atraccions"){ return Array.from(setAtraccios); }
+    else if(tipus.value === "museus"){ return Array.from(setMuseus); }
+    else{ return Array.from(punts); }
+};
 
-    if(tipus.value === "espais"){
-        origen = setEspais;
+const ordenarPunts = (llistaPunts) => {
+    const copia = Array.from(llistaPunts);
+
+    if(ordenacio.value === "asc"){
+        copia.sort((a, b) => a.nom.localeCompare(b.nom, "ca"));
     }
-    else if(tipus.value === "atraccions"){
-        origen = setAtraccios;
+    else if(ordenacio.value === "desc"){
+        copia.sort((a, b) => b.nom.localeCompare(a.nom, "ca"));
     }
-    else if(tipus.value === "museus"){
-        origen = setMuseus;
+    
+    return copia;
+};
+
+const filtrarPerNom = (llistaPunts) => {
+    const text = inputNomPunt.value.trim().toLowerCase();
+
+    if(text === ""){
+        return llistaPunts
     }
-    else{
-        origen = punts;
-    }
+
+    return llistaPunts.filter((p) => p.nom.toLowerCase().includes(text));
+};
+
+const actualitzarLista = () => {
+    const filtratsPerTipus = filtrarPerTipus();
+    const filtratsPerNom = filtrarPerNom(filtratsPerTipus);
+    const ordenats = ordenarPunts(filtratsPerNom);
 
     mapa.borrarPunts();
-    //Transforma Set en Array i mostra
-    mostrarPunts(Array.from(origen));
-};
-tipus.addEventListener('change', aplicarFiltro);
+    mostrarPunts(ordenats);
+}
+
+tipus.addEventListener('change', actualitzarLista);
+ordenacio.addEventListener('change', actualitzarLista);
+inputNomPunt.addEventListener('input', actualitzarLista);
