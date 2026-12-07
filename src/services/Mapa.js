@@ -9,7 +9,7 @@ export class Mapa{
     pintarMapa(lat, long){
         this.#map = L.map("mapa").setView([lat, long], 13);
 
-       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
             maxZoom: 19,
             attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
         }).addTo(this.#map);
